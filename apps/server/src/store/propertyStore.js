@@ -206,6 +206,7 @@ export const getPropertyContext = async (slug) => {
 };
 
 const todayIso = () => toIso(new Date());
+const AVAILABILITY_HORIZON_DAYS = 180;
 
 const eachDate = (startIso, endIso, callback) => {
   let cursor = startIso;
@@ -217,19 +218,26 @@ const eachDate = (startIso, endIso, callback) => {
   }
 };
 
-export const getPropertyAvailability = async (slug) => {
+export const getPropertyAvailability = async (slug, roomId) => {
   const context = await getPropertyContext(slug);
   if (!context) return null;
 
+  const selectedRoom = roomId
+    ? context.rooms.find((room) => room.code === roomId)
+    : null;
+  if (roomId && !selectedRoom) {
+    throw new HttpError(400, "Select a valid room for this property");
+  }
+
   const start = todayIso();
-  const end = addDays(start, 60);
+  const end = addDays(start, AVAILABILITY_HORIZON_DAYS);
   const nightly = context.rooms.length
     ? Math.min(...context.rooms.map((room) => Number(room.price) || 0))
     : 0;
 
   if (!isDatabaseEnabled) {
     const days = [];
-    for (let i = 0; i < 60; i += 1) {
+    for (let i = 0; i < AVAILABILITY_HORIZON_DAYS; i += 1) {
       const date = addDays(start, i);
       days.push({
         date,
@@ -256,7 +264,9 @@ export const getPropertyAvailability = async (slug) => {
     // Ignore expiry errors; availability should still be computed from current active bookings.
   }
 
-  const roomIds = context.rooms.map((room) => room.dbId).filter(Boolean);
+  const roomIds = selectedRoom
+    ? [selectedRoom.dbId].filter(Boolean)
+    : context.rooms.map((room) => room.dbId).filter(Boolean);
   const unavailable = new Set();
 
   if (roomIds.length) {
@@ -292,13 +302,14 @@ export const getPropertyAvailability = async (slug) => {
   if (context.dbId) {
     try {
       const params = [context.dbId, start, end];
-      let roomFilter = "";
-      if (roomIds.length) {
+      let roomFilter = "and b.room_id is null";
+      if (selectedRoom?.dbId) {
+        roomFilter = "and (b.room_id is null or b.room_id = $4::uuid)";
+        params.push(selectedRoom.dbId);
+      } else if (roomIds.length) {
         const roomPlaceholders = roomIds.map((_, index) => `$${index + 4}::uuid`).join(", ");
         roomFilter = `and (b.room_id is null or b.room_id in (${roomPlaceholders}))`;
         params.push(...roomIds);
-      } else {
-        roomFilter = "and b.room_id is null";
       }
 
       const { rows } = await query(
@@ -324,7 +335,7 @@ export const getPropertyAvailability = async (slug) => {
   }
 
   const days = [];
-  for (let i = 0; i < 60; i += 1) {
+  for (let i = 0; i < AVAILABILITY_HORIZON_DAYS; i += 1) {
     const date = addDays(start, i);
     days.push({
       date,

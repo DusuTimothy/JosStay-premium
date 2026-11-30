@@ -15,7 +15,18 @@ const AREA_CENTRES = {
   Bukuru: [9.8, 8.868],
 };
 
-const jitter = (id) => [((id % 5) - 2) * 0.0058, ((id % 7) - 3) * 0.0058];
+// Property ids can be UUID strings, so avoid modulo arithmetic on the raw id.
+const jitter = (id) => {
+  const value = String(id ?? "");
+  let hash = 0;
+  for (let i = 0; i < value.length; i += 1) {
+    hash = ((hash << 5) - hash + value.charCodeAt(i)) >>> 0;
+  }
+  return [
+    ((hash % 5) - 2) * 0.0058,
+    ((Math.floor(hash / 5) % 7) - 3) * 0.0058,
+  ];
+};
 
 const priceIcon = (price) =>
   L.divIcon({
@@ -64,16 +75,25 @@ export function SearchMap({ properties = [] }) {
   const points = useMemo(
     () =>
       properties.map((property) => {
-        const centre = AREA_CENTRES[property.area] || JOS_CENTER;
+        const areaCentre = AREA_CENTRES[property.area];
+        const centre =
+          Array.isArray(areaCentre) && areaCentre.every(Number.isFinite)
+            ? areaCentre
+            : JOS_CENTER;
         const [dLat, dLng] = jitter(property.id);
+        const lat = centre[0] + dLat;
+        const lng = centre[1] + dLng;
         return {
           id: property.id,
           slug: property.slug,
           name: property.name,
           area: property.area,
-          price: property.price,
+          price: Number(property.price) || 0,
           rating: property.rating,
-          position: [centre[0] + dLat, centre[1] + dLng],
+          position: [
+            Number.isFinite(lat) ? lat : JOS_CENTER[0],
+            Number.isFinite(lng) ? lng : JOS_CENTER[1],
+          ],
         };
       }),
     [properties],

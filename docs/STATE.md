@@ -1,6 +1,6 @@
 # JosStay — Current State
 
-_Last updated: 2026-11-25. Keep this short; update it at the end of each working session._
+_Last updated: 2026-11-30. Keep this short; update it at the end of each working session._
 
 ## Stack / deploy
 - Client: Next.js 14 on Vercel — `https://jos-stay-premium.vercel.app`
@@ -20,6 +20,7 @@ _Last updated: 2026-11-25. Keep this short; update it at the end of each working
 - Paystack processing fee is passed through to the guest (grossed up, configurable per channel, stored in `bookings.payment_fee`); the platform absorbs it only on refunds, which return the full charged amount.
 - Checkout link reuse per booking; unpaid pending bookings expire to `abandoned` after `PAYMENT_PENDING_TTL_MINUTES` (default 30).
 - Money safety: amount mismatch, duplicate successful charge, and late success on unavailable dates are recorded as `metadata.requiresRefund=true` instead of silently ignored.
+- Property availability is room-aware (`GET /api/properties/:slug/availability?roomId=...`, 180-day horizon); the property calendar disables booked nights and rejects date ranges that cross them. Server-side double-booking checks remain authoritative.
 - Guests can create tracked refund requests from **My bookings → Request refund** (`public.refund_requests`, one open request per booking); admins review them under `/account/admin/refunds`. Guests can cancel while pending; admin approval, manual Paystack refund, and refund-reference recording stay separate.
 - **Refunds are manual only** — no Paystack refund API calls. Runbook: `docs/REFUND_RUNBOOK.md`.
 
@@ -42,6 +43,7 @@ _Last updated: 2026-11-25. Keep this short; update it at the end of each working
 - Offline mode only shows a retry page; bookings and payments still require internet.
 
 ## Client conventions
+- Search map markers use a deterministic hash of the property id for demo offsets, so UUID ids no longer produce invalid `LatLng` values.
 - Phone inputs accept local Nigerian formats and normalize to `+234` on submit (`apps/client/lib/phone.js`).
 - No analytics/tracking scripts and no cookie consent banner yet.
 

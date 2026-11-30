@@ -29,6 +29,32 @@ import { ReserveWidget } from "./ReserveWidget";
 
 const today = toIso(new Date());
 
+const buildBlockedSet = (dates) =>
+  new Set(Array.isArray(dates) ? dates.filter(Boolean).map(String) : []);
+
+const rangeHasBlockedDate = (checkIn, checkOut, blocked) => {
+  if (!checkIn || !checkOut || checkOut <= checkIn) return false;
+  let cursor = checkIn;
+  let guard = 0;
+  while (cursor < checkOut && guard < 400) {
+    if (blocked.has(cursor)) return true;
+    cursor = addDays(cursor, 1);
+    guard += 1;
+  }
+  return false;
+};
+
+const nextAvailableRange = (blocked, nights = 2) => {
+  for (let offset = 1; offset <= 90; offset += 1) {
+    const checkIn = addDays(today, offset);
+    const checkOut = addDays(today, offset + nights);
+    if (!blocked.has(checkIn) && !rangeHasBlockedDate(checkIn, checkOut, blocked)) {
+      return { checkIn, checkOut };
+    }
+  }
+  return { checkIn: "", checkOut: "" };
+};
+
 function PropertyDetailContent({ property }) {
   const router = useRouter();
   const { draft, setDraft } = useBooking();
@@ -42,6 +68,9 @@ function PropertyDetailContent({ property }) {
   const [showAllAmenities, setShowAllAmenities] = useState(false);
   const [serverQuote, setServerQuote] = useState(null);
   const [quoteLoading, setQuoteLoading] = useState(false);
+  const [blockedDates, setBlockedDates] = useState([]);
+  const [availabilityLoading, setAvailabilityLoading] = useState(false);
+  const lastAvailabilityCheckRef = useRef("");
 
   const defaultState = useMemo(() => {
     const useDraft = draft && draft.propertySlug === property?.slug;
@@ -52,6 +81,8 @@ function PropertyDetailContent({ property }) {
       roomId: useDraft ? draft.roomId : property?.rooms?.[0]?.id,
     };
   }, [draft, property]);
+
+  const blockedSet = useMemo(() => buildBlockedSet(blockedDates), [blockedDates]);
 
   const [state, setState] = useState(defaultState);
   const appliedDraft = useRef(false);
@@ -103,6 +134,67 @@ function PropertyDetailContent({ property }) {
     return () => { active = false; };
   }, [property?.slug, state.checkIn, state.checkOut, state.roomId, state.guests]);
 
+  useEffect(() => {
+    if (!property?.slug) return undefined;
+    let active = true;
+    const controller = new AbortController();
+    const query = state.roomId ? `?roomId=${encodeURIComponent(state.roomId)}` : "";
+    setAvailabilityLoading(true);
+
+    (async () => {
+      try {
+        const res = await api.get(
+          `/api/properties/${encodeURIComponent(property.slug)}/availability${query}`,
+          { signal: controller.signal, cache: "no-store" },
+        );
+        const days = Array.isArray(res?.days) ? res.days : [];
+        if (active) {
+          setBlockedDates(
+            days
+              .filter((day) => day && !day.available && day.date)
+              .map((day) => String(day.date).slice(0, 10)),
+          );
+        }
+      } catch {
+        if (active) setBlockedDates([]);
+      } finally {
+        if (active) setAvailabilityLoading(false);
+      }
+    })();
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [property?.slug, state.roomId]);
+
+  useEffect(() => {
+    if (!property?.slug || availabilityLoading) return;
+    const signature = `${property.slug}|${state.roomId || ""}|${blockedDates.join(",")}`;
+    if (lastAvailabilityCheckRef.current === signature) return;
+    lastAvailabilityCheckRef.current = signature;
+
+    if (rangeHasBlockedDate(state.checkIn, state.checkOut, blockedSet)) {
+      const next = nextAvailableRange(blockedSet);
+      setState((current) => ({ ...current, ...next }));
+      toast(
+        next.checkIn
+          ? "Those dates are already booked. We selected the next available stay."
+          : "Those dates are already booked. Please choose new dates.",
+        "error",
+      );
+    }
+  }, [
+    property?.slug,
+    state.roomId,
+    state.checkIn,
+    state.checkOut,
+    availabilityLoading,
+    blockedDates,
+    blockedSet,
+    toast,
+  ]);
+
   const quote = serverQuote || {
     nightly: property?.price || 0,
     nights: nightsBetween(state.checkIn, state.checkOut) || 0,
@@ -118,6 +210,12 @@ function PropertyDetailContent({ property }) {
     if (!state.checkIn || !state.checkOut) {
       toast("Choose your check-in and check-out dates first", "error");
       setBookingOpen(true);
+      return;
+    }
+    if (rangeHasBlockedDate(state.checkIn, state.checkOut, blockedSet)) {
+      toast("Those dates are already booked. Choose another stay.", "error");
+      setDateOpen(true);
+      setBookingOpen(false);
       return;
     }
     setDraft({
@@ -387,13 +485,18 @@ function PropertyDetailContent({ property }) {
 
           <div className="py-8">
             <h2 className="font-display text-[24px] font-bold tracking-tight text-ink sm:text-[28px]">Availability</h2>
-            <p className="mt-1.5 text-[13px] text-muted">Select your dates to estimate your total before booking.</p>
+            <p className="mt-1.5 text-[13px] text-muted">
+              {availabilityLoading
+                ? "Checking live availability…"
+                : "Dates already booked by other guests are shown as unavailable."}
+            </p>
             <div className="mt-5 rounded-lg border border-line bg-white p-4 sm:p-5">
               <CalendarPicker
                 checkIn={state.checkIn}
                 checkOut={state.checkOut}
                 onChange={({ checkIn, checkOut }) => setState((s) => ({ ...s, checkIn, checkOut }))}
                 months={1}
+                blockedDates={blockedDates}
               />
             </div>
           </div>
@@ -514,7 +617,14 @@ function PropertyDetailContent({ property }) {
         </div>
       </div>
 
-      <DateSheet open={dateOpen} onClose={() => setDateOpen(false)} state={state} setState={setState} property={property} />
+      <DateSheet
+        open={dateOpen}
+        onClose={() => setDateOpen(false)}
+        state={state}
+        setState={setState}
+        property={property}
+        blockedDates={blockedDates}
+      />
 
       {galleryOpen && galleryImages.length > 0 && (
         <div className="fixed inset-0 z-[85] overflow-y-auto bg-ink/95 p-4 sm:p-8">

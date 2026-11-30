@@ -26,6 +26,10 @@ const QuoteQuerySchema = z.object({
   paymentMethod: z.enum(["card", "bank", "ussd"]).default("card"),
 });
 
+const AvailabilityQuerySchema = z.object({
+  roomId: z.string().trim().min(1).max(120).optional(),
+});
+
 const sampleData = DATA_BACKEND === "demo";
 
 export const listProperties = asyncHandler(async (req, res) => {
@@ -50,7 +54,8 @@ export const getPropertyBySlug = asyncHandler(async (req, res) => {
 });
 
 export const getPropertyAvailability = asyncHandler(async (req, res) => {
-  const availability = await loadAvailability(req.params.slug);
+  const query = AvailabilityQuerySchema.parse(req.query);
+  const availability = await loadAvailability(req.params.slug, query.roomId);
   if (!availability) {
     throw new HttpError(404, "Property not found");
   }

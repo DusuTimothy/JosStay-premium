@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { formatDate, nightsBetween, toIso } from "@josstay/shared";
+import { addDays, formatDate, nightsBetween, toIso } from "@josstay/shared";
 import { Icon } from "@/components/ui/Icon";
 
 const startOfMonth = (iso) => {
@@ -29,6 +29,23 @@ const monthDays = (monthDate) => {
 
 const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
 
+// A stay occupies nights from check-in up to, but not including, check-out.
+const hasBlockedNight = (startIso, endIso, blockedDates) => {
+  if (!startIso || !endIso || endIso <= startIso) return false;
+  const blocked =
+    Array.isArray(blockedDates) ? new Set(blockedDates) : blockedDates;
+  if (typeof blocked?.has !== "function") return false;
+
+  let cursor = startIso;
+  let guard = 0;
+  while (cursor < endIso && guard < 400) {
+    if (blocked.has(cursor)) return true;
+    cursor = addDays(cursor, 1);
+    guard += 1;
+  }
+  return false;
+};
+
 function Month({ monthDate, checkIn, checkOut, onPick, today, blocked }) {
   const days = useMemo(() => monthDays(monthDate), [monthDate]);
   const label = monthDate.toLocaleDateString("en-GB", {
@@ -52,7 +69,8 @@ function Month({ monthDate, checkIn, checkOut, onPick, today, blocked }) {
         ))}
         {days.map((iso, i) => {
           if (!iso) return <span key={`empty-${i}`} />;
-          const disabled = iso < today || blocked.includes(iso);
+          const isBlocked = blocked.includes(iso);
+          const disabled = iso < today || isBlocked;
           const isStart = iso === checkIn;
           const isEnd = iso === checkOut;
           const inRange = checkIn && checkOut && iso > checkIn && iso < checkOut;
@@ -68,11 +86,13 @@ function Month({ monthDate, checkIn, checkOut, onPick, today, blocked }) {
               className={`mx-auto grid h-10 w-10 place-items-center rounded-full text-[13px] font-medium transition ${
                 selected
                   ? "bg-plum-700 text-white"
-                  : disabled
-                    ? "cursor-not-allowed text-gray-300"
-                    : "text-ink hover:bg-plum-50 hover:text-plum-700"
+                  : isBlocked
+                    ? "cursor-not-allowed bg-gray-100 text-gray-400 line-through decoration-gray-300"
+                    : disabled
+                      ? "cursor-not-allowed text-gray-300"
+                      : "text-ink hover:bg-plum-50 hover:text-plum-700"
               } ${isStart || isEnd ? "ring-2 ring-plum-700 ring-offset-2" : ""}`}
-              aria-label={formatDate(iso)}
+              aria-label={`${formatDate(iso)}${isBlocked ? " — unavailable" : ""}`}
               aria-pressed={selected}
             >
               {dayNumber}
@@ -104,6 +124,11 @@ export function CalendarPicker({
       onChange({ checkIn: iso, checkOut: "" });
       return;
     }
+    if (hasBlockedNight(checkIn, iso, blockedDates)) {
+      // A booked night falls inside this range; start a new selection instead.
+      onChange({ checkIn: iso, checkOut: "" });
+      return;
+    }
     onChange({ checkIn, checkOut: iso });
   };
 
@@ -129,6 +154,9 @@ export function CalendarPicker({
           </span>
           <span className="inline-flex items-center gap-1">
             <span className="h-2.5 w-2.5 rounded-full border border-line" /> Available
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2.5 w-2.5 rounded-full bg-gray-200" /> Booked
           </span>
         </div>
         <button

@@ -4,7 +4,7 @@ import { CalendarPicker } from "@/components/shared/CalendarPicker";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 
-export function DateSheet({ open, onClose, state, setState, property }) {
+export function DateSheet({ open, onClose, state, setState, property, blockedDates = [] }) {
   if (!open) return null;
 
   const apply = ({ checkIn, checkOut }) => {
@@ -24,7 +24,7 @@ export function DateSheet({ open, onClose, state, setState, property }) {
           <div>
             <h3 className="font-display text-xl font-bold text-ink">Availability</h3>
             <p className="mt-1 text-xs text-muted">
-              Select your dates — your total updates instantly.
+              Booked days are unavailable. Your total updates instantly.
             </p>
           </div>
           <button
@@ -42,6 +42,7 @@ export function DateSheet({ open, onClose, state, setState, property }) {
           checkOut={state.checkOut}
           onChange={apply}
           months={1}
+          blockedDates={blockedDates}
           footer={false}
         />
 
