@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Icon } from "@/components/ui/Icon";
 import { Logo } from "./Logo";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO_URL } from "@/lib/contact";
 
 const links = [
   { label: "Explore stays", href: "/search" },
@@ -8,6 +8,12 @@ const links = [
   { label: "Manage booking", href: "/bookings" },
   { label: "List your property", href: "/host" },
   { label: "Help centre", href: "/help" },
+];
+
+const legalLinks = [
+  { label: "Privacy", href: "/privacy" },
+  { label: "Terms", href: "/terms" },
+  { label: "Cookies", href: "/cookies" },
 ];
 
 export function Footer() {
@@ -27,10 +33,18 @@ export function Footer() {
             </div>
           </div>
 
-          <p className="max-w-sm text-[15px] leading-relaxed text-white/80 lg:pt-2">
-            Hotels, shortlets and local stays in Jos, made simpler for Nigerian
-            travellers.
-          </p>
+          <div className="lg:pt-2">
+            <p className="max-w-sm text-[15px] leading-relaxed text-white/80">
+              Hotels, shortlets and local stays in Jos, made simpler for Nigerian
+              travellers.
+            </p>
+            <a
+              href={SUPPORT_MAILTO_URL}
+              className="mt-3 inline-block text-[13px] text-white/70 transition hover:text-gold-300"
+            >
+              {SUPPORT_EMAIL}
+            </a>
+          </div>
 
           <nav className="space-y-3 lg:pt-1">
             {links.map((link) => (
@@ -45,12 +59,19 @@ export function Footer() {
           </nav>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-white/15 pt-6 text-[12px] text-white/55 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 JosStay Premium · Built for Plateau State</p>
-          <p className="inline-flex items-center gap-1.5">
-            <Icon name="shield" className="h-3.5 w-3.5" />
-            Prototype uses replaceable sample content
-          </p>
+        <div className="mt-12 flex flex-col gap-4 border-t border-white/15 pt-6 text-[12px] text-white/55 sm:flex-row sm:items-center sm:justify-between">
+          <p>© 2026 JosStay Premium. All rights reserved.</p>
+          <nav className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            {legalLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="transition hover:text-gold-300"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
         </div>
       </div>
     </footer>

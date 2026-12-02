@@ -154,6 +154,11 @@ export function Header() {
               </Link>
             </div>
             <InstallAppButton full size="md" className="mt-2" />
+            <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11px] text-muted">
+              <Link href="/privacy" className="hover:text-plum-700">Privacy</Link>
+              <Link href="/terms" className="hover:text-plum-700">Terms</Link>
+              <Link href="/cookies" className="hover:text-plum-700">Cookies</Link>
+            </div>
           </div>
         </div>
       )}

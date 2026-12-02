@@ -1,4 +1,4 @@
 export function ReviewsSection() {
-  // Demo testimonials removed for production-ready paths.
+  // Homepage testimonials stay disabled until API-backed reviews are available.
   return null;
 }

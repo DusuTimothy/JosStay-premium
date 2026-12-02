@@ -5,24 +5,29 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { useToast } from "@/components/providers";
-import { SUPPORT_PHONE_DISPLAY, SUPPORT_TEL_URL, supportWhatsAppUrl } from "@/lib/contact";
+import {
+  SUPPORT_EMAIL,
+  SUPPORT_MAILTO_URL,
+  SUPPORT_PHONE_DISPLAY,
+  SUPPORT_TEL_URL,
+  supportWhatsAppUrl,
+} from "@/lib/contact";
 
 const CATEGORIES = ["All", "Booking", "Payments", "Cancellation", "Hosting", "Safety"];
 
 const FAQS = [
   { category: "Booking", q: "How do I know a property is real?", a: "Verified listings carry a green “Verified property” badge. Our team checks the address, ownership documents and photos before a listing goes live. If anything ever doesn’t match, contact us on WhatsApp and we’ll make it right." },
-  { category: "Booking", q: "Can I book without paying the full amount?", a: "This demo supports full payment by card, bank transfer or USSD. In production, selected stays will offer a part-payment option at checkout. The total is always shown before you pay — no hidden fees." },
+  { category: "Booking", q: "Do I have to pay the full amount upfront?", a: "Yes. JosStay currently collects the full stay amount at checkout by card, bank transfer or USSD through Paystack. The total is shown before you pay, including any cleaning fee, extras and the Paystack processing fee — no hidden charges." },
   { category: "Booking", q: "How many guests can stay in a unit?", a: "Each room or unit lists its maximum capacity on the property page. Choose the correct number of guests at checkout; extra guests may be declined by the host or attract an additional fee." },
   { category: "Booking", q: "Can I install JosStay on my phone?", a: "Yes. On Android, tap Install app in the header or choose Install app from the browser menu. On iPhone, open Safari, tap Share, then Add to Home Screen. Installing adds a home-screen icon and opens JosStay full-screen, but bookings and payments still need an internet connection." },
   { category: "Payments", q: "Which payment methods do you accept?", a: "Card (Visa, Mastercard, Verve), bank transfer and USSD, all processed securely through Paystack. Your card details are never stored by JosStay." },
   { category: "Payments", q: "When am I charged?", a: "You pay at checkout to confirm the booking. For eligible stays, the room is held immediately and the host is notified. Any refunds are returned to your original payment method." },
-  { category: "Payments", q: "Do I get a receipt?", a: "Yes. A receipt with your booking reference is shown on the confirmation screen and emailed to you (via Brevo in production). You can also find it under My bookings." },
+  { category: "Payments", q: "Do I get a receipt?", a: "Yes. A receipt with your booking reference is shown on the confirmation screen and emailed to you. You can also find it under My bookings." },
   { category: "Cancellation", q: "How do I cancel a booking?", a: "Open My bookings, find the stay, tap Cancel, and confirm. If you already paid, tap Request refund on the same booking to send a refund request to our team for review. The amount returned depends on the policy shown on the property page and in your confirmation." },
   { category: "Cancellation", q: "How do I request a refund?", a: "Open My bookings, find the paid booking, and tap Request refund. Choose a reason, add details if you like, and submit. You can track the status there and cancel the request while it is still pending. Our team reviews every request manually and sends approved refunds back to your original payment method through Paystack." },
   { category: "Cancellation", q: "What if the host cancels?", a: "You’ll receive a full refund and our team will help you find an alternative stay in Jos. Contact support on WhatsApp and we’ll prioritise your rebooking." },
   { category: "Hosting", q: "How do I become a host?", a: "Tap “Host your place”, create an account, then add a listing with photos and your verification documents. Once approved, your listing goes live and you can manage your calendar and prices from the host dashboard." },
-  { category: "Hosting", q: "When do hosts get paid?", a: "Payouts settle to your Nigerian bank account after guest check-in, usually within one business day (T+1). The host dashboard shows gross, commission and net amounts for every booking." },
+  { category: "Hosting", q: "When do hosts get paid?", a: "Earnings become available 24 hours after guest check-in. You can request a payout once your available balance reaches ₦10,000. Every request is reviewed and settled manually to your verified Nigerian bank account, usually within one business day after approval. The host dashboard shows gross, commission and net amounts for each booking." },
   { category: "Hosting", q: "What documents do I need to verify my listing?", a: "A government-issued ID (passport, NIN or driver’s licence) and proof of ownership or a letter of authority. Verification usually takes less than 48 hours." },
   { category: "Safety", q: "What safety measures are in place?", a: "We check property addresses, require valid ID at check-in, and encourage hosts to provide 24/7 security, backup power and safe water. Our support line is available around the clock for urgent issues." },
   { category: "Safety", q: "Is my payment protected?", a: "Payments are processed by Paystack with industry-standard encryption. JosStay does not store card details. Report anything suspicious to support immediately." },
@@ -41,7 +46,6 @@ const toneClasses = {
 };
 
 export function HelpView() {
-  const { toast } = useToast();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [open, setOpen] = useState(0);
@@ -144,16 +148,15 @@ export function HelpView() {
             <h2 className="mt-3 text-base font-bold text-emerald-900">Chat with us on WhatsApp</h2>
             <p className="mt-1 text-xs leading-relaxed text-emerald-800/80">Fastest way to reach a human. Available 8:00 AM – 10:00 PM WAT, with 24/7 cover for urgent stay issues.</p>
             <a href={supportWhatsAppUrl("Hi JosStay, I need help with my booking.")} target="_blank" rel="noreferrer" className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white transition hover:bg-emerald-700"><Icon name="whatsapp" className="h-4 w-4" />Start WhatsApp chat</a>
-            <p className="mt-2 text-center text-[10px] text-emerald-800/60">Configured via NEXT_PUBLIC_SUPPORT_WHATSAPP_NUMBER</p>
           </div>
 
           <div className="rounded-xl border border-line bg-white p-5">
             <h2 className="text-sm font-bold text-ink">Other ways to reach us</h2>
             <div className="mt-3 space-y-3">
-              <button type="button" onClick={() => toast("Email: support@josstay.demo (sample)", "default")} className="flex w-full items-start gap-2.5 text-left">
+              <a href={SUPPORT_MAILTO_URL} className="flex w-full items-start gap-2.5 text-left">
                 <Icon name="mail" className="mt-0.5 h-4 w-4 text-plum-600" />
-                <span><span className="block text-xs font-semibold text-ink">Email support</span><span className="block text-[11px] text-muted">support@josstay.demo</span></span>
-              </button>
+                <span><span className="block text-xs font-semibold text-ink">Email support</span><span className="block text-[11px] text-muted">{SUPPORT_EMAIL}</span></span>
+              </a>
               <a href={SUPPORT_TEL_URL} className="flex items-start gap-2.5">
                 <Icon name="phone" className="mt-0.5 h-4 w-4 text-plum-600" />
                 <span><span className="block text-xs font-semibold text-ink">Call us</span><span className="block text-[11px] text-muted">{SUPPORT_PHONE_DISPLAY}</span></span>
@@ -173,6 +176,9 @@ export function HelpView() {
                 { label: "Flight + stay bundle (coming soon)", href: "/bundle" },
                 { label: "Become a host", href: "/host" },
                 { label: "View cancellation policy", href: "#cancellation" },
+                { label: "Privacy Policy", href: "/privacy" },
+                { label: "Terms of Service", href: "/terms" },
+                { label: "Cookie Policy", href: "/cookies" },
               ].map((item) => (
                 <Link key={item.label} href={item.href} className="flex items-center justify-between py-2.5 text-xs font-medium text-ink hover:text-plum-700">
                   {item.label}

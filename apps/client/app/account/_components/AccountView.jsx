@@ -487,6 +487,20 @@ export function AccountView() {
                 </Link>
               </p>
 
+              {isSignup && (
+                <p className="mt-2 text-center text-[10px] leading-relaxed text-muted">
+                  By creating an account you agree to our{" "}
+                  <Link href="/terms" className="font-medium text-plum-700 underline">
+                    Terms of Service
+                  </Link>{" "}
+                  and{" "}
+                  <Link href="/privacy" className="font-medium text-plum-700 underline">
+                    Privacy Policy
+                  </Link>
+                  .
+                </p>
+              )}
+
               <div className="mt-6 rounded-lg bg-cream px-3.5 py-3 text-[11px] leading-relaxed text-ink/75">
                 <strong className="font-semibold text-ink">Secure sign-in:</strong> your account is protected by the JosStay API using encrypted passwords and token-based sessions.
               </div>

@@ -445,7 +445,17 @@ export function CheckoutView() {
 
             <label className="mt-4 flex cursor-pointer items-start gap-2.5">
               <input type="checkbox" checked={form.terms} onChange={(e) => update("terms", e.target.checked)} className="mt-0.5 h-4 w-4 accent-plum-700" />
-              <span className="text-[11px] leading-relaxed text-muted">I agree to the booking terms and cancellation policy.</span>
+              <span className="text-[11px] leading-relaxed text-muted">
+                I agree to the{" "}
+                <Link href="/terms" className="font-medium text-plum-700 underline">
+                  booking terms
+                </Link>{" "}
+                and{" "}
+                <Link href="/privacy" className="font-medium text-plum-700 underline">
+                  privacy policy
+                </Link>
+                , including the cancellation policy.
+              </span>
             </label>
             {errors.terms && <p className="mt-1 text-[11px] font-medium text-red-600">{errors.terms}</p>}
 

@@ -5,6 +5,7 @@ _Last updated: 2026-11-30. Keep this short; update it at the end of each working
 ## Stack / deploy
 - Client: Next.js 14 on Vercel — `https://jos-stay-premium.vercel.app`
 - API: Express on Render — `https://josstay-premium.onrender.com`
+- Planned canonical domain: `https://josstay.com.ng` with `support@josstay.com.ng`; step-by-step in `docs/DOMAIN_AND_SUPPORT.md`.
 - Data: Aiven PostgreSQL (+ optional Redis/Valkey, `rediss://`, TLS CA at `certs/aiven-ca.pem`)
 - Production requires `DATA_BACKEND=postgres`; Redis is optional and must not block startup.
 
@@ -47,6 +48,11 @@ _Last updated: 2026-11-30. Keep this short; update it at the end of each working
 - Phone inputs accept local Nigerian formats and normalize to `+234` on submit (`apps/client/lib/phone.js`).
 - No analytics/tracking scripts and no cookie consent banner yet.
 
+## Legal and content
+- `/privacy`, `/terms`, `/cookies` added (NDPA/FCCPA-oriented drafts) and linked from the footer, help centre, checkout, account signup and host signup.
+- Business/entity details are env-driven (`NEXT_PUBLIC_LEGAL_*`, `NEXT_PUBLIC_SUPPORT_EMAIL`); review memo and open legal questions in `docs/LEGAL.md`.
+- Demo/prototype copy removed from the footer, map, host landing page and help centre. Support email defaults to `support@josstay.app` until configured.
+
 ## Useful commands
 ```bash
 npm run dev                                  # client + server
@@ -59,17 +65,18 @@ npm --workspace @josstay/server run db:verify
 Server scripts that hit the DB may need `DB_FORCE_IPV4=true` in this environment.
 
 ## Open work
-See `docs/PRODUCTION_READINESS.md` for the full checklist. Current priorities:
+See `docs/ROADMAP.md` for the ordered plan (presentation blockers → real-money readiness → polish) and `docs/PRODUCTION_READINESS.md` for the full checklist. Current priorities:
 1. Run `db:migrate` before/with the next deploy — `20261124120000_booking_payment_fee.sql` (booking queries read `bookings.payment_fee`) and `20261124130000_host_payouts_phase1.sql` (payout ledger/tables). Then confirm Vercel/Render deployed latest `main`; Render start command + `REDIS_URL`/TLS vars.
 2. Brevo test (direct API, signup verification, password reset) — procedure in `docs/TESTING.md`.
 3. Paystack test-mode checks and controlled live payment — procedure in `docs/TESTING.md`.
 4. Rotate exposed secrets (Cloudinary, Brevo, admin password, DB credentials).
 5. Real inventory import (`db/listings.json` → dry-run → import → `db:clear-sample`).
-6. Demo/placeholder cleanup — **on hold** (user asked to defer).
+6. Demo/placeholder cleanup — visible copy cleaned; host dashboard sample-mode internals remain only as a demo-backend fallback (inactive in production). Legal pages drafted, pending counsel review.
 7. Payout Phase 1 smoke test after migration: host bank verification, request/reserve, admin review, manual mark-paid, and cancellation/release. Phase 2 automation remains deferred (`docs/PAYOUTS.md`).
 8. Pipeline: analytics overview (host + admin) and cookie consent + cookie policy.
 
 ## Notes
+- Live audit 2026-12-02: map and availability calendar verified on the deployed site; demo/prototype copy and the fake support email have since been removed; `/privacy`, `/terms`, `/cookies` added and verified locally; live API still returns 1 published property with no exact coordinates. Details in `docs/ROADMAP.md` and `docs/LEGAL.md`.
 - DB baseline after last cleanup: demo seed present (10 properties, 20 rooms), 0 real listings.
 - No automated test suite; verification is `node --check`, client build, and manual smoke tests.
 - Known gap: no `/admin` index (by design now); admin lives under `/account`.

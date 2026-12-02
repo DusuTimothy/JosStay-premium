@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { AREAS, PROPERTY_TYPES } from "@josstay/shared";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -239,7 +240,7 @@ export function HostView() {
 
               <Button full size="lg" type="submit" loading={loading} iconRight="arrowRight">{loading ? (auth.isAuthenticated ? "Saving…" : "Creating account…") : (auth.isAuthenticated ? "Continue to host dashboard" : "Create host account")}</Button>
 
-              <p className="text-center text-[10px] leading-relaxed text-muted">By continuing you agree to host verification and the JosStay host terms.</p>
+              <p className="text-center text-[10px] leading-relaxed text-muted">By continuing you agree to host verification and the <Link href="/terms" className="font-medium text-plum-700 underline">JosStay host terms</Link>.</p>
             </form>
 
             <div className="mt-4 border-t border-line pt-4 text-center">
@@ -264,7 +265,7 @@ export function HostView() {
             </div>
           ))}
         </div>
-        <p className="mt-6 text-center text-[11px] text-muted">Sample host data · verification is simulated in this demo.</p>
+        <p className="mt-6 text-center text-[11px] text-muted">Hosts are verified before their listings go live.</p>
       </section>
     </div>
   );

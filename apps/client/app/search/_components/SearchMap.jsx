@@ -151,7 +151,7 @@ export function SearchMap({ properties = [] }) {
         Jos, Plateau State
       </div>
       <div className="pointer-events-none absolute bottom-3 left-3 z-[650] rounded-md bg-ink/75 px-2.5 py-1.5 text-[10px] font-medium text-white/90 backdrop-blur">
-        Sample locations · demo data
+        Approximate area locations
       </div>
     </div>
   );
