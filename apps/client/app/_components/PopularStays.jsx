@@ -41,7 +41,7 @@ export function PopularStays() {
     <section className="container-page pt-14 sm:pt-20">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="eyebrow">Loved by travellers</span>
+          <span className="eyebrow">Popular right now</span>
           <h2 className="mt-4 font-display text-[32px] font-bold leading-none tracking-tightest text-ink sm:text-[40px]">
             Popular in Jos
           </h2>

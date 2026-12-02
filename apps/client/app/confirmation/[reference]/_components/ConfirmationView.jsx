@@ -93,7 +93,7 @@ export function ConfirmationView() {
       } catch (err) {
         if (!active) return;
         if (err?.status === 404) setError("not_found");
-        else setError(err?.message || "Could not load booking");
+        else setError(err?.message || "We couldn't load this booking. Please refresh and try again.");
       } finally {
         if (active) setLoading(false);
       }
@@ -125,7 +125,7 @@ export function ConfirmationView() {
       toast("Booking link copied", "success");
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      toast("Could not share this booking", "error");
+      toast("We couldn't share this booking. Please try again.", "error");
     }
   };
 
@@ -200,9 +200,9 @@ export function ConfirmationView() {
         }
       }
 
-      toast("Could not start payment for this booking", "error");
+      toast("We couldn't start payment for this booking. Please try again.", "error");
     } catch (err) {
-      toast(err?.message || "Could not initialize payment", "error");
+      toast(err?.message || "We couldn't start payment. Please try again.", "error");
     } finally {
       setRetryingPayment(false);
     }
@@ -244,7 +244,7 @@ export function ConfirmationView() {
           />
         ) : (
           <ErrorState
-            title="Could not load booking"
+            title="We couldn't load this booking"
             description={error}
             onRetry={() => router.refresh()}
           />
@@ -319,7 +319,7 @@ export function ConfirmationView() {
                 toast("Reference copied", "success");
                 setTimeout(() => setCopied(false), 2000);
               } catch {
-                toast("Could not copy", "error");
+                toast("Couldn't copy the link", "error");
               }
             }}
             className="text-muted transition hover:text-plum-700"
@@ -334,7 +334,7 @@ export function ConfirmationView() {
             <Button onClick={handleRetryPayment} loading={retryingPayment} icon={retryingPayment ? undefined : "lock"} size="lg">
               {retryingPayment ? "Starting payment…" : isFailedPayment ? "Try payment again" : "Complete payment"}
             </Button>
-            <p className="text-[11px] text-muted">Secure payment powered by Paystack. Your booking total is confirmed by the server.</p>
+            <p className="text-[11px] text-muted">Secure payment powered by Paystack. We confirm your final total before you pay.</p>
           </div>
         )}
 

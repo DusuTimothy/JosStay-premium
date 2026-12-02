@@ -114,7 +114,7 @@ function Dashboard() {
       } else if (error?.status === 403) {
         setLoadError("forbidden");
       } else {
-        setLoadError(error?.message || "Could not load host dashboard");
+        setLoadError(error?.message || "We couldn't load your dashboard");
       }
       return { ok: false, error };
     } finally {
@@ -198,7 +198,7 @@ function Dashboard() {
         if (!active || seq !== blocksRequestSeq.current) return;
         setBlocks([]);
         if (error?.status && error.status !== 404) {
-          toast(error?.message || "Could not load calendar blocks", "error");
+          toast(error?.message || "We couldn't load your calendar", "error");
         }
       } finally {
         if (active && seq === blocksRequestSeq.current) setBlocksLoading(false);
@@ -297,7 +297,7 @@ function Dashboard() {
 
     const requestCloudinarySignature = async (params) => {
       const res = await api.post("/api/uploads/cloudinary/signature", params);
-      if (!res?.data) throw new Error("Upload signature unavailable");
+      if (!res?.data) throw new Error("Photo upload is unavailable right now. Please try again.");
       return res.data;
     };
 
@@ -316,7 +316,7 @@ function Dashboard() {
       const response = await fetch(endpoint, { method: "POST", body: form });
       const json = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(json?.error?.message || "File upload failed");
+        throw new Error(json?.error?.message || "We couldn't upload the file. Please try again.");
       }
       return {
         url: json.secure_url || json.url,
@@ -383,9 +383,9 @@ function Dashboard() {
         documents: uploadedDocuments.length ? uploadedDocuments : undefined,
       };
     } catch (uploadError) {
-      const message = uploadError?.message || "Could not upload files";
+      const message = uploadError?.message || "We couldn't upload your files";
       if (/not configured/i.test(message) || uploadError?.status === 503) {
-        throw new Error("File uploads are not configured yet. Configure Cloudinary to upload listing photos and verification documents.");
+        throw new Error("Photo and document uploads are temporarily unavailable. Please try again shortly.");
       }
       throw uploadError;
     }
@@ -393,7 +393,7 @@ function Dashboard() {
 
   const submitListingForReview = async (listingId) => {
     if (!listingId || isSample) {
-      toast(isSample ? "Live host data is required to submit listings for review." : "Listing not found.", "info");
+      toast(isSample ? "This listing can't be submitted right now. Please refresh and try again." : "Listing not found.", "info");
       return;
     }
     setSubmittingListing(true);
@@ -403,7 +403,7 @@ function Dashboard() {
       toast("Listing submitted for review.", "success");
       await refreshHostData({ silent: true });
     } catch (error) {
-      toast(error?.message || "Could not submit listing for review", "error");
+      toast(error?.message || "We couldn't submit your listing for review", "error");
     } finally {
       setSubmittingListing(false);
       setSubmittingListingAction("");
@@ -432,7 +432,7 @@ function Dashboard() {
     if (Object.keys(next).length) return;
 
     if (isSample) {
-      toast("Host data is in sample mode. Connect the host API/database to manage listings.", "info");
+      toast("Listing tools aren't available right now. Please try again shortly.", "info");
       return;
     }
 
@@ -486,7 +486,7 @@ function Dashboard() {
       if (error?.status === 503 || error?.code === "NETWORK_ERROR" || error?.code === "REQUEST_ABORTED") {
         toast(error?.message || "Host listing service is unavailable right now. Please try again when live host services are available.", "error");
       } else {
-        toast(error?.message || (isEditing ? "Could not update listing" : "Could not submit listing"), "error");
+        toast(error?.message || (isEditing ? "We couldn't update your listing" : "We couldn't submit your listing"), "error");
       }
     } finally {
       setSubmittingListing(false);
@@ -523,7 +523,7 @@ function Dashboard() {
         return { ...current, listings: listingsNext };
       });
     } catch (error) {
-      toast(error?.message || "Could not save pricing", "error");
+      toast(error?.message || "We couldn't save your pricing", "error");
     } finally {
       setSavingPricing(false);
     }
@@ -534,7 +534,7 @@ function Dashboard() {
     if (!listingId) return;
 
     if (!canManageSelectedListingServer) {
-      toast("Calendar blocks require a live host listing. Sample data cannot be modified.", "info");
+      toast("Calendar changes are unavailable for this listing. Please try again shortly.", "info");
       return;
     }
 
@@ -563,7 +563,7 @@ function Dashboard() {
         }
       }
     } catch (error) {
-      toast(error?.message || "Could not update availability", "error");
+      toast(error?.message || "We couldn't update availability", "error");
     } finally {
       setBlockMutatingDate("");
     }
@@ -609,7 +609,7 @@ function Dashboard() {
     return (
       <div className="container-page py-16">
         <ErrorState
-          title="Could not load host dashboard"
+          title="We couldn't load your dashboard"
           description={loadError}
           onRetry={() => refreshHostData()}
         />
@@ -627,7 +627,7 @@ function Dashboard() {
         <div>
           <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-plum-600">Host dashboard</span>
           <h1 className="mt-2 font-display text-[28px] font-bold leading-none tracking-tightest text-ink sm:text-[34px]">Good to see you, {hostFirstName} 👋</h1>
-          {isSample && <p className="mt-1 text-[11px] text-muted">Showing sample data while live host data is unavailable.</p>}
+          {isSample && <p className="mt-1 text-[11px] text-muted">Some figures are for preview while your live records load.</p>}
         </div>
         <div className="flex items-center gap-2">
           <Link href="/" className="hidden items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-2.5 text-xs font-semibold text-ink hover:border-plum-200 sm:inline-flex"><Icon name="logout" className="h-4 w-4" /> Guest view</Link>
@@ -703,7 +703,7 @@ function Dashboard() {
 
               <div className="rounded-xl border border-gold-300 bg-gold-100/70 p-4">
                 <p className="text-xs font-bold text-plum-700">Host account</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-plum-700">Listing, pricing and availability tools are connected to host APIs when live data is available. Document file uploads are finalized in a later step.</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-plum-700">Manage your listings, pricing and availability from this dashboard. Photo and document uploads are available when adding or editing a listing.</p>
                 <button type="button" onClick={() => router.push("/help")} className="mt-2 text-[11px] font-bold text-plum-700 underline underline-offset-4">Host help centre</button>
               </div>
             </div>
@@ -716,7 +716,7 @@ function Dashboard() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <h2 className="font-display text-[22px] font-bold tracking-tight text-ink">Your listings</h2>
-              <p className="text-xs text-muted">Listings are loaded from your host account. New submissions are sent for review through the host API when available.</p>
+              <p className="text-xs text-muted">These are the listings linked to your host account. New listings are sent to our team for review before going live.</p>
             </div>
             <Button size="sm" variant="secondary" icon="plus" onClick={() => (showForm ? closeListingForm() : openCreateListingForm())}>{showForm ? "Close form" : "Add listing"}</Button>
           </div>
@@ -724,7 +724,7 @@ function Dashboard() {
           {showForm && (
             <form onSubmit={submitListing} className="rounded-xl border border-line bg-white p-4 sm:p-5">
               <h3 className="font-display text-[19px] font-bold tracking-tight text-ink">{editingListingId ? "Edit listing" : "Add a new listing"}</h3>
-              <p className="mt-0.5 text-xs text-muted">{editingListingId ? "Update listing details and upload new photos or documents if needed. Replaced photo uploads overwrite the current gallery when provided." : "Submit listing details for review. Photos and documents are uploaded when Cloudinary is configured; otherwise you can still submit listing details for verification."}</p>
+              <p className="mt-0.5 text-xs text-muted">{editingListingId ? "Update listing details and upload new photos or documents if needed. New photos replace the current gallery where provided." : "Submit your listing details for review. You can add photos and verification documents now; our team will check them before your listing goes live."}</p>
 
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <label className="block sm:col-span-2">
@@ -879,8 +879,8 @@ function Dashboard() {
                   {canManageSelectedListingServer
                     ? "Click a date to block or unblock it for the selected listing."
                     : isSample
-                      ? "Sample mode: calendar changes are unavailable until live host data is connected."
-                      : "Select a live listing to manage server-backed availability blocks."}
+                      ? "Calendar changes are unavailable for this listing right now."
+                      : "Select a listing to manage its availability."}
                 </p>
               </div>
               <div className="flex items-center gap-1">
@@ -942,7 +942,7 @@ function Dashboard() {
             </div>
 
             <p className="mt-4 rounded-lg bg-plum-50 px-3 py-2 text-[11px] text-plum-700">
-              {blocksLoading ? "Loading availability blocks…" : `${blockedCountInMonth} date${blockedCountInMonth === 1 ? "" : "s"} blocked in ${monthLabel(cursor)}${canManageSelectedListingServer ? " (server-backed)." : " (view only)."}`}
+              {blocksLoading ? "Loading availability…" : `${blockedCountInMonth} date${blockedCountInMonth === 1 ? "" : "s"} blocked in ${monthLabel(cursor)}${canManageSelectedListingServer ? "." : " (view only)."}`}
             </p>
           </div>
 
@@ -978,7 +978,7 @@ function Dashboard() {
       )}
 
       <p className="mt-8 text-center text-[10px] text-muted">
-        Host dashboard{isSample ? " · showing sample data where live data is unavailable" : ""}.
+        Host dashboard{isSample ? " · preview figures shown where live data is unavailable" : ""}.
         <Link href="/help" className="ml-1 font-semibold text-plum-700 underline underline-offset-4">Host help centre</Link>
       </p>
     </div>

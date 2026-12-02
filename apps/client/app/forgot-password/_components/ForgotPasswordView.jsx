@@ -27,7 +27,7 @@ export function ForgotPasswordView() {
       setSubmitted(true);
     } catch (err) {
       setError(
-        err instanceof ApiError ? err.message : "Could not send reset instructions. Please try again.",
+        err instanceof ApiError ? err.message : "We couldn't send the reset link. Please try again.",
       );
     } finally {
       setSubmitting(false);

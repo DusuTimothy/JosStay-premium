@@ -119,7 +119,7 @@ export function SearchView() {
         if (!active || err?.code === "REQUEST_ABORTED" || err?.name === "AbortError") return;
         setResults([]);
         setCount(0);
-        setError(err?.message || "Failed to load properties");
+        setError(err?.message || "We couldn't load these stays. Please try again.");
       } finally {
         if (active) setLoading(false);
       }
@@ -408,7 +408,7 @@ export function SearchView() {
           {loading ? (
             "Searching stays…"
           ) : error ? (
-            "Unable to load stays"
+            "We couldn't load these stays"
           ) : (
             <>
               <strong className="font-semibold text-ink">{resultCount}</strong> stay

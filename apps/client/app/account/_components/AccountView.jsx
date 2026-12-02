@@ -76,7 +76,7 @@ export function AccountView() {
               await auth.loginWithGoogle({ credential: response.credential });
               toast("Signed in with Google", "success");
             } catch (error) {
-              const message = getErrorMessage(error, "Could not sign in with Google");
+              const message = getErrorMessage(error, "We couldn't sign you in with Google");
               setFormError(message);
               toast(message, "error");
             } finally {
@@ -122,7 +122,7 @@ export function AccountView() {
     script.defer = true;
     script.onload = initializeGoogle;
     script.onerror = () => {
-      if (!cancelled) setGoogleError("Could not load Google sign-in");
+      if (!cancelled) setGoogleError("Google sign-in is unavailable right now");
     };
     document.head.appendChild(script);
 
@@ -187,7 +187,7 @@ export function AccountView() {
       } else {
         const message = getErrorMessage(
           error,
-          mode === "signup" ? "Could not create your account" : "Could not sign you in",
+          mode === "signup" ? "We couldn't create your account" : "We couldn't sign you in",
         );
         setFormError(message);
         toast(message, "error");
@@ -305,7 +305,7 @@ export function AccountView() {
                         await auth.requestEmailVerification(auth.user.email);
                         toast("If your account needs verification, we sent a new link.", "success");
                       } catch (error) {
-                        const message = getErrorMessage(error, "Could not send verification email");
+                        const message = getErrorMessage(error, "We couldn't send the verification email. Please try again.");
                         toast(message, "error");
                       } finally {
                         setSubmitting(false);
@@ -386,7 +386,7 @@ export function AccountView() {
                             await auth.requestEmailVerification(unverifiedEmail);
                             toast("If your account needs verification, we sent a new link.", "success");
                           } catch (resendError) {
-                            toast(getErrorMessage(resendError, "Could not send verification email"), "error");
+                            toast(getErrorMessage(resendError, "We couldn't send the verification email. Please try again."), "error");
                           } finally {
                             setSubmitting(false);
                           }
@@ -502,7 +502,7 @@ export function AccountView() {
               )}
 
               <div className="mt-6 rounded-lg bg-cream px-3.5 py-3 text-[11px] leading-relaxed text-ink/75">
-                <strong className="font-semibold text-ink">Secure sign-in:</strong> your account is protected by the JosStay API using encrypted passwords and token-based sessions.
+                <strong className="font-semibold text-ink">Secure sign-in:</strong> your password is encrypted and your session is protected.
               </div>
             </>
           )}

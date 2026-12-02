@@ -87,7 +87,7 @@ export function CheckoutView() {
       } catch (error) {
         if (!active) return;
         setProperty(null);
-        setPropertyError(error?.message || "Could not load property details");
+        setPropertyError(error?.message || "We couldn't load this stay's details. Please try again.");
       } finally {
         if (active) setPropertyLoading(false);
       }
@@ -264,9 +264,9 @@ export function CheckoutView() {
         return;
       }
 
-      throw new Error("Booking could not be completed");
+      throw new Error("We couldn't complete your booking. Please try again.");
     } catch (error) {
-      const message = error?.message || "Could not complete your booking";
+      const message = error?.message || "We couldn't complete your booking. Please try again.";
       setSubmitError(message);
       toast(message, "error");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -301,7 +301,7 @@ export function CheckoutView() {
     return (
       <div className="container-page py-16">
         <ErrorState
-          title="Could not load checkout"
+          title="We couldn't load checkout"
           description={propertyError}
           onRetry={() => router.refresh()}
         />
@@ -314,7 +314,7 @@ export function CheckoutView() {
       <div className="container-page py-16">
         <EmptyState
           icon="alert"
-          title="Unable to prepare checkout"
+          title="We couldn't prepare checkout"
           description="We couldn't load the selected stay details. Please try selecting your stay again."
           actionLabel="Back to search"
           onAction={() => router.push("/search")}
@@ -375,7 +375,7 @@ export function CheckoutView() {
             <div role="alert" className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
               <Icon name="alert" className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
               <div className="flex-1">
-                <p className="text-[13px] font-bold text-red-800">Could not complete booking</p>
+                <p className="text-[13px] font-bold text-red-800">We couldn't complete your booking</p>
                 <p className="mt-0.5 text-[11.5px] leading-relaxed text-red-700">{submitError}</p>
               </div>
               <button type="button" onClick={() => setSubmitError("")} className="text-red-700 transition hover:text-red-900" aria-label="Dismiss">
@@ -440,7 +440,7 @@ export function CheckoutView() {
             </div>
 
             <div className="mt-4 rounded-lg border border-line bg-canvas p-4 text-[11.5px] leading-relaxed text-muted">
-              You&apos;ll complete payment securely. Final availability and amount are confirmed by the server before payment is accepted.
+              You&apos;ll complete payment securely. We confirm availability and your final total before payment is taken.
             </div>
 
             <label className="mt-4 flex cursor-pointer items-start gap-2.5">

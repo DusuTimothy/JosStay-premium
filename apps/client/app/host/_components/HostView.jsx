@@ -18,7 +18,7 @@ const SIGNUP_MIN_PASSWORD_LENGTH = 8;
 const benefits = [
   { icon: "wallet", title: "Earn from every night", text: "Set your own prices and get paid securely through Paystack after each stay." },
   { icon: "calendar", title: "You control the calendar", text: "Block dates, adjust weekend rates, and pause your listing whenever you need." },
-  { icon: "shield", title: "Verified guests", text: "Guest identities and contact details are checked before arrival." },
+  { icon: "shield", title: "Guest details confirmed", text: "Guest accounts and contact details are confirmed before booking." },
   { icon: "whatsapp", title: "Host support", text: "A real person on WhatsApp to help with bookings, guests and payouts." },
 ];
 
@@ -111,8 +111,8 @@ export function HostView() {
     } catch (error) {
       const message =
         error?.code === "NETWORK_ERROR" || error?.code === "REQUEST_ABORTED" || !error?.status
-          ? "Could not reach the server. Check your connection and try again."
-          : error?.message || "Could not create host account";
+          ? "We couldn't connect. Check your internet connection and try again."
+          : error?.message || "We couldn't create your host account";
       setErrors((current) => ({ ...current, form: message }));
       toast(message, "error");
     } finally {

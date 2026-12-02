@@ -49,7 +49,7 @@ export function BookingProvider({ children }) {
       setBookings(list);
       return list;
     } catch (error) {
-      const message = error?.message || "Could not load bookings";
+      const message = error?.message || "We couldn't load your bookings";
       setBookingsError(message);
       throw error;
     } finally {

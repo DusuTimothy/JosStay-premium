@@ -2,22 +2,22 @@ const promises = [
   {
     n: "01",
     title: "Personally verified",
-    text: "Every property is reviewed for comfort, safety and quality before it goes live.",
+    text: "Every listing is checked for address, ownership and photos before it goes live.",
   },
   {
     n: "02",
     title: "Secure payment",
-    text: "Protected checkout in naira with no hidden fees, ever.",
+    text: "Payments are processed securely in naira, with every fee shown before you pay.",
   },
   {
     n: "03",
     title: "Flexible cancellation",
-    text: "Choose stays with free cancellation options that fit real plans.",
+    text: "Choose stays with free-cancellation options that fit real plans.",
   },
   {
     n: "04",
-    title: "24/7 support",
-    text: "Our Nigerian travel team is always one message away.",
+    title: "Local support",
+    text: "Real people, quick replies during support hours — 8am to 10pm daily.",
   },
 ];
 

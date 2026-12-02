@@ -94,7 +94,7 @@ export function PayoutsPanel({ format, supportWhatsAppUrl }) {
       setBanks(Array.isArray(banksRes?.data) ? banksRes.data : []);
       setSampleData(Boolean(summaryRes?.sampleData || earningsRes?.sampleData || requestsRes?.sampleData || methodsRes?.sampleData));
     } catch (error) {
-      toast(error?.message || "Could not load payouts", "error");
+      toast(error?.message || "We couldn't load your payouts", "error");
     } finally {
       if (!silent) setLoading(false);
     }
@@ -124,7 +124,7 @@ export function PayoutsPanel({ format, supportWhatsAppUrl }) {
       setBankForm({ bankCode: "", accountNumber: "" });
       await load({ silent: true });
     } catch (error) {
-      toast(error?.message || "Could not save bank account", "error");
+      toast(error?.message || "We couldn't save your bank account", "error");
     } finally {
       setSavingBank(false);
     }
@@ -150,21 +150,21 @@ export function PayoutsPanel({ format, supportWhatsAppUrl }) {
       setRequestNote("");
       await load({ silent: true });
     } catch (error) {
-      toast(error?.message || "Could not submit payout request", "error");
+      toast(error?.message || "We couldn't submit your payout request", "error");
     } finally {
       setRequesting(false);
     }
   };
 
   const cancelRequest = async (requestId) => {
-    if (!requestId || !window.confirm("Cancel this payout request? Reserved earnings will become available again.")) return;
+    if (!requestId || !window.confirm("Cancel this payout request? Money held for this request will become available again.")) return;
     setCancellingId(requestId);
     try {
       await api.post(`/api/host/payouts/requests/${requestId}/cancel`);
       toast("Payout request cancelled", "success");
       await load({ silent: true });
     } catch (error) {
-      toast(error?.message || "Could not cancel payout request", "error");
+      toast(error?.message || "We couldn't cancel your payout request", "error");
     } finally {
       setCancellingId("");
     }
@@ -176,7 +176,7 @@ export function PayoutsPanel({ format, supportWhatsAppUrl }) {
     <div className="mt-5 space-y-5">
       {sampleData ? (
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[12px] text-amber-900">
-          Showing sample payout data while live payout records are unavailable.
+          Some payout figures are for preview while your live records load.
         </div>
       ) : null}
 
@@ -328,7 +328,7 @@ export function PayoutsPanel({ format, supportWhatsAppUrl }) {
       </div>
 
       <div className="rounded-xl border border-line bg-white p-4 sm:p-5">
-        <h2 className="font-display text-[19px] font-bold tracking-tight text-ink">Earnings ledger</h2>
+        <h2 className="font-display text-[19px] font-bold tracking-tight text-ink">Earnings history</h2>
         <p className="mt-1 text-xs text-muted">Each paid booking becomes an earning after commission. Available earnings can be requested as payouts.</p>
         {earnings.length === 0 ? (
           <p className="mt-4 text-sm text-muted">No earnings yet. Paid bookings will appear here.</p>

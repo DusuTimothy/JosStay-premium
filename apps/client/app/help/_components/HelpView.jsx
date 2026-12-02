@@ -29,7 +29,7 @@ const FAQS = [
   { category: "Hosting", q: "How do I become a host?", a: "Tap “Host your place”, create an account, then add a listing with photos and your verification documents. Once approved, your listing goes live and you can manage your calendar and prices from the host dashboard." },
   { category: "Hosting", q: "When do hosts get paid?", a: "Earnings become available 24 hours after guest check-in. You can request a payout once your available balance reaches ₦10,000. Every request is reviewed and settled manually to your verified Nigerian bank account, usually within one business day after approval. The host dashboard shows gross, commission and net amounts for each booking." },
   { category: "Hosting", q: "What documents do I need to verify my listing?", a: "A government-issued ID (passport, NIN or driver’s licence) and proof of ownership or a letter of authority. Verification usually takes less than 48 hours." },
-  { category: "Safety", q: "What safety measures are in place?", a: "We check property addresses, require valid ID at check-in, and encourage hosts to provide 24/7 security, backup power and safe water. Our support line is available around the clock for urgent issues." },
+  { category: "Safety", q: "What safety measures are in place?", a: "We check property addresses, require valid ID at check-in, and encourage hosts to provide security, backup power and safe water. Our support line is staffed 8:00 AM – 10:00 PM WAT daily, and urgent stay issues are prioritised." },
   { category: "Safety", q: "Is my payment protected?", a: "Payments are processed by Paystack with industry-standard encryption. JosStay does not store card details. Report anything suspicious to support immediately." },
 ];
 
@@ -146,7 +146,7 @@ export function HelpView() {
           <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5">
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-600 text-white"><Icon name="whatsapp" className="h-5 w-5" /></span>
             <h2 className="mt-3 text-base font-bold text-emerald-900">Chat with us on WhatsApp</h2>
-            <p className="mt-1 text-xs leading-relaxed text-emerald-800/80">Fastest way to reach a human. Available 8:00 AM – 10:00 PM WAT, with 24/7 cover for urgent stay issues.</p>
+            <p className="mt-1 text-xs leading-relaxed text-emerald-800/80">Fastest way to reach a human. Available 8:00 AM – 10:00 PM WAT daily; urgent stay issues are prioritised.</p>
             <a href={supportWhatsAppUrl("Hi JosStay, I need help with my booking.")} target="_blank" rel="noreferrer" className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white transition hover:bg-emerald-700"><Icon name="whatsapp" className="h-4 w-4" />Start WhatsApp chat</a>
           </div>
 

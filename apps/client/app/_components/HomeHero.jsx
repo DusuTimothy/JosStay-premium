@@ -70,8 +70,8 @@ export function HomeHero() {
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-[13px] font-semibold text-white/90">
             {[
               { icon: "shield", label: "Verified stays" },
-              { icon: "checkCircle", label: "Free cancellation" },
-              { icon: "clock", label: "24/7 local support" },
+              { icon: "checkCircle", label: "Free-cancellation options" },
+              { icon: "clock", label: "Local support, 8am–10pm daily" },
             ].map((item) => (
               <span key={item.label} className="inline-flex items-center gap-2">
                 <Icon name={item.icon} className="h-4 w-4 text-gold-400" />

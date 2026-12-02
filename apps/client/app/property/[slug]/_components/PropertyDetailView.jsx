@@ -243,7 +243,7 @@ function PropertyDetailContent({ property }) {
       await navigator.clipboard.writeText(url);
       toast("Link copied to clipboard", "success");
     } catch {
-      toast("Could not copy the link", "error");
+      toast("Couldn't copy the link", "error");
     }
   };
 
@@ -401,12 +401,12 @@ function PropertyDetailContent({ property }) {
           <Divider />
 
           <div className="space-y-5 py-6">
-            <TrustRow icon="checkCircle" title={property.verified ? "Verified listing" : "Listing details"} text={property.verified ? "This listing has been reviewed for quality and safety." : "Review listing details and policies before booking."} />
+            <TrustRow icon="checkCircle" title={property.verified ? "Verified listing" : "Listing details"} text={property.verified ? "This listing's address, ownership and photos have been checked." : "Review listing details and policies before booking."} />
             <TrustRow icon="pin" title="Location" text={`${property.area} · ${property.distanceKm} km from the airport`} />
             <TrustRow
               icon="calendar"
               title={property.freeCancellation ? "Free cancellation" : "Booking policy"}
-              text={property.freeCancellation ? "Free cancellation options may apply based on room and policy." : "Review the host and room policy before completing your booking."}
+              text={property.freeCancellation ? "Free cancellation is available on selected rates. Check the policy before booking." : "Review the host and room policy before completing your booking."}
             />
           </div>
 
@@ -749,7 +749,7 @@ export function PropertyDetailView() {
         if (err?.status === 404) {
           setError("not_found");
         } else {
-          setError(err?.message || "Failed to load property");
+          setError(err?.message || "We couldn't load this stay. Please try again.");
         }
       } finally {
         if (active) setLoading(false);

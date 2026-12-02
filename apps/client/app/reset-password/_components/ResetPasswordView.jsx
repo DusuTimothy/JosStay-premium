@@ -39,7 +39,7 @@ function ResetPasswordForm() {
       setFormError(
         err instanceof ApiError
           ? err.message
-          : "Could not reset your password. Please request a new link.",
+          : "We couldn't reset your password. Please request a new link.",
       );
     } finally {
       setSubmitting(false);

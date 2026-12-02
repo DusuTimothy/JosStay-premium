@@ -138,7 +138,7 @@ export function BookingsView() {
       setRefundForm({ reason: "change_of_plans", details: "" });
       await refreshBookings();
     } catch (error) {
-      toast(error?.message || "Could not submit refund request", "error");
+      toast(error?.message || "We couldn't submit your refund request", "error");
     } finally {
       setRequestingRefund(false);
     }
@@ -153,7 +153,7 @@ export function BookingsView() {
       toast("Refund request cancelled", "success");
       await refreshBookings();
     } catch (error) {
-      toast(error?.message || "Could not cancel refund request", "error");
+      toast(error?.message || "We couldn't cancel the refund request", "error");
     } finally {
       setCancelingRefund(false);
     }
@@ -167,7 +167,7 @@ export function BookingsView() {
       toast("Booking cancelled", "success");
       setCancelRef(null);
     } catch (error) {
-      toast(error?.message || "Could not cancel booking", "error");
+      toast(error?.message || "We couldn't cancel this booking", "error");
     } finally {
       setCanceling(false);
     }
@@ -215,7 +215,7 @@ export function BookingsView() {
           <><SkeletonCard /><SkeletonCard /></>
         ) : bookingsError ? (
           <ErrorState
-            title="Could not load your bookings"
+            title="We couldn't load your bookings"
             description={bookingsError}
             onRetry={() => refreshBookings().catch(() => {})}
           />
